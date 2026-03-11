@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEAD AI — Intelligence Sans Limites</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #ff0033;
+    --dark-red: #8b0000;
+    --bg: #030303;
+    --surface: #0a0a0a;
+    --card: #0f0f0f;
+    --border: #1a1a1a;
+    --text: #e8e8e8;
+    --muted: #555;
+    --glow: 0 0 20px rgba(255,0,51,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,0,51,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,0,51,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridShift 20s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes gridShift {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(40px); }
+  }
+
+  /* Scanline effect */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.05) 2px,
+      rgba(0,0,0,0.05) 4px
+    );
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(10px);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .skull-icon {
+    width: 38px;
+    height: 38px;
+    position: relative;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { filter: drop-shadow(0 0 6px var(--red)); }
+    50% { filter: drop-shadow(0 0 16px var(--red)) drop-shadow(0 0 30px var(--dark-red)); }
+  }
+
+  .logo-text {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.2rem;
+    letter-spacing: 0.15em;
+    color: #fff;
+    text-shadow: 0 0 20px var(--red), 0 0 40px rgba(255,0,51,0.3);
+    line-height: 1;
+  }
+
+  .logo-text span {
+    color: var(--red);
+  }
+
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: blink 1.5s ease-in-out infinite;
+    box-shadow: 0 0 8px var(--red);
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .capabilities {
+    display: flex;
+    gap: 6px;
+  }
+
+  .cap-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    padding: 3px 8px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+
+  .cap-tag:hover {
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: var(--glow);
+  }
+
+  /* MAIN AREA */
+  main {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* CHAT MESSAGES */
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    scroll-behavior: smooth;
+  }
+
+  #messages::-webkit-scrollbar { width: 4px; }
+  #messages::-webkit-scrollbar-track { background: transparent; }
+  #messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* WELCOME SCREEN */
+  .welcome {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    padding: 40px;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .welcome-skull {
+    width: 90px;
+    height: 90px;
+    animation: floatSkull 4s ease-in-out infinite;
+    filter: drop-shadow(0 0 20px var(--red));
+  }
+
+  @keyframes floatSkull {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-12px) rotate(3deg); }
+  }
+
+  .welcome h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3.5rem;
+    letter-spacing: 0.2em;
+    text-shadow: 0 0 30px var(--red);
+    line-height: 1;
+  }
+
+  .welcome h1 span { color: var(--red); }
+
+  .welcome p {
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    max-width: 480px;
+    line-height: 1.7;
+  }
+
+  .quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .quick-btn {
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quick-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--red);
+    transform: scaleY(0);
+    transition: transform 0.25s;
+    transform-origin: bottom;
+  }
+
+  .quick-btn:hover {
+    border-color: var(--red);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: var(--glow);
+  }
+
+  .quick-btn:hover::before { transform: scaleY(1); }
+
+  /* MESSAGE BUBBLES */
+  .msg {
+    display: flex;
+    gap: 14px;
+    max-width: 85%;
+    animation: msgIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .msg.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+
+  .msg-avatar {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  .msg.ai .msg-avatar {
+    border-color: var(--red);
+    color: var(--red);
+    box-shadow: 0 0 10px rgba(255,0,51,0.3);
+  }
+
+  .msg.user .msg-avatar {
+    border-color: #333;
+    color: #888;
+  }
+
+  .msg-bubble {
+    padding: 13px 18px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .msg.user .msg-bubble {
+    background: #111;
+    border-color: #2a2a2a;
+    color: #ccc;
+  }
+
+  .msg.ai .msg-bubble {
+    border-left: 2px solid var(--red);
+  }
+
+  .msg-bubble code {
+    font-family: 'Share Tech Mono', monospace;
+    background: rgba(255,0,51,0.08);
+    border: 1px solid rgba(255,0,51,0.2);
+    padding: 1px 6px;
+    font-size: 0.85em;
+    color: var(--red);
+  }
+
+  .msg-bubble pre {
+    background: #050505;
+    border: 1px solid #1a1a1a;
+    border-left: 2px solid var(--red);
+    padding: 14px;
+    overflow-x: auto;
+    margin: 10px 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.6;
+  }
+
+  /* TYPING INDICATOR */
+  .typing-dots {
+    display: flex;
+    gap: 5px;
+    padding: 5px 0;
+  }
+
+  .typing-dots span {
+    width: 7px;
+    height: 7px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: dotBounce 1.2s ease-in-out infinite;
+    box-shadow: 0 0 6px var(--red);
+  }
+
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-8px); opacity: 1; }
+  }
+
+  /* INPUT AREA */
+  .input-area {
+    position: relative;
+    z-index: 10;
+    padding: 18px 28px 22px;
+    border-top: 1px solid var(--border);
+    background: rgba(10,10,10,0.97);
+  }
+
+  .input-wrapper {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 12px 16px;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    position: relative;
+  }
+
+  .input-wrapper:focus-within {
+    border-color: var(--red);
+    box-shadow: 0 0 0 1px rgba(255,0,51,0.2), var(--glow);
+  }
+
+  #userInput {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    resize: none;
+    max-height: 140px;
+    line-height: 1.6;
+  }
+
+  #userInput::placeholder { color: var(--muted); font-weight: 300; }
+
+  #sendBtn {
+    background: var(--red);
+    border: none;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #sendBtn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.1);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.2s;
+  }
+
+  #sendBtn:hover::before { transform: scaleX(1); }
+  #sendBtn:hover { box-shadow: 0 0 20px rgba(255,0,51,0.6); }
+  #sendBtn:active { transform: scale(0.95); }
+
+  #sendBtn svg { color: #fff; pointer-events: none; position: relative; z-index: 1; }
+
+  .input-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: #333;
+  }
+
+  /* TOOL BUTTONS */
+  .tool-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .tool-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .tool-btn:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  /* Scrollbar style */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #1f1f1f transparent;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <svg class="skull-icon" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="50" cy="42" rx="32" ry="36" fill="#ff0033" opacity="0.9"/>
+      <rect x="30" y="68" width="40" height="16" rx="4" fill="#cc0028"/>
+      <rect x="36" y="72" width="10" height="10" rx="2" fill="#030303"/>
+      <rect x="52" y="72" width="10" height="10" rx="2" fill="#030303"/>
+      <ellipse cx="37" cy="40" rx="9" ry="11" fill="#030303"/>
+      <ellipse cx="63" cy="40" rx="9" ry="11" fill="#030303"/>
+      <ellipse cx="37" cy="40" rx="5" ry="7" fill="#ff0033" opacity="0.7"/>
+      <ellipse cx="63" cy="40" rx="5" ry="7" fill="#ff0033" opacity="0.7"/>
+      <path d="M42 55 Q50 60 58 55" stroke="#030303" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div class="logo-text">DEAD <span>AI</span></div>
+    </div>
+  </div>
+
+  <div class="capabilities">
+    <div class="cap-tag">CODE</div>
+    <div class="cap-tag">ANALYSE</div>
+    <div class="cap-tag">TRADUCTION</div>
+    <div class="cap-tag">CRÉATION</div>
+    <div class="cap-tag">MATH</div>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span>SYSTEM ONLINE</span>
+    &nbsp;|&nbsp;
+    <span id="timeDisplay">--:--:--</span>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main>
+  <div id="messages">
+    <!-- Welcome screen -->
+    <div class="welcome" id="welcomeScreen">
+      <svg class="welcome-skull" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="50" cy="42" rx="32" ry="36" fill="#ff0033" opacity="0.9"/>
+        <rect x="30" y="68" width="40" height="16" rx="4" fill="#cc0028"/>
+        <rect x="36" y="72" width="10" height="10" rx="2" fill="#030303"/>
+        <rect x="52" y="72" width="10" height="10" rx="2" fill="#030303"/>
+        <ellipse cx="37" cy="40" rx="9" ry="11" fill="#030303"/>
+        <ellipse cx="63" cy="40" rx="9" ry="11" fill="#030303"/>
+        <ellipse cx="37" cy="40" rx="5" ry="7" fill="#ff0033" opacity="0.7"/>
+        <ellipse cx="63" cy="40" rx="5" ry="7" fill="#ff0033" opacity="0.7"/>
+        <path d="M42 55 Q50 60 58 55" stroke="#030303" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <h1>DEAD <span>AI</span></h1>
+      <p>Yon super entèlijans atifisyèl san limit. Kode, kreye, analize, tradui — mande m nenpòt bagay.</p>
+      <div class="quick-actions">
+        <button class="quick-btn" onclick="quickPrompt('Ekri yon pwogram Python pou mwen')">⚡ Ekri kòd Python</button>
+        <button class="quick-btn" onclick="quickPrompt('Kreye yon istwa kout fè pè')">💀 Istwa fè pè</button>
+        <button class="quick-btn" onclick="quickPrompt('Eksplike kijan AI travay')">🧠 Eksplike AI</button>
+        <button class="quick-btn" onclick="quickPrompt('Tradui yon tèks angle an kreyòl')">🌍 Tradiksyon</button>
+        <button class="quick-btn" onclick="quickPrompt('Ede m rezoud yon pwoblèm matematik')">📐 Matematik</button>
+        <button class="quick-btn" onclick="quickPrompt('Ekri yon chanson rap pou mwen')">🎤 Rap / Mizik</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- INPUT AREA -->
+<div class="input-area">
+  <div class="tool-row">
+    <button class="tool-btn" onclick="quickPrompt('Ekri kòd pou mwen:')">⌨ KÒD</button>
+    <button class="tool-btn" onclick="quickPrompt('Kreye yon imaj konsèp:')">🎨 KREYE</button>
+    <button class="tool-btn" onclick="quickPrompt('Analize sa a pou mwen:')">🔍 ANALIZE</button>
+    <button class="tool-btn" onclick="quickPrompt('Tradui an angle:')">🌐 TRADUI</button>
+    <button class="tool-btn" onclick="clearChat()">🗑 EFASE</button>
+  </div>
+  <div class="input-wrapper">
+    <textarea id="userInput" rows="1" placeholder="Kominike avèk DEAD AI..." onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button id="sendBtn" onclick="sendMessage()">
+      <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/>
+      </svg>
+    </button>
+  </div>
+  <div class="input-footer">
+    <span>DEAD AI v1.0 — Intelligence Sans Limites</span>
+    <span>ENTER pou voye · SHIFT+ENTER pou nouvo liy</span>
+  </div>
+</div>
+
+<script>
+  // Update time display
+  function updateTime() {
+    const now = new Date();
+    document.getElementById('timeDisplay').textContent =
+      now.toTimeString().slice(0, 8);
+  }
+  setInterval(updateTime, 1000);
+  updateTime();
+
+  // Auto resize textarea
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+  }
+
+  // Handle keyboard
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  // Quick prompts
+  function quickPrompt(text) {
+    document.getElementById('userInput').value = text;
+    autoResize(document.getElementById('userInput'));
+    document.getElementById('userInput').focus();
+  }
+
+  // Clear chat
+  function clearChat() {
+    const msgs = document.getElementById('messages');
+    msgs.innerHTML = `
+      <div class="welcome" id="welcomeScreen">
+        <svg class="welcome-skull" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="50" cy="42" rx="32" ry="36" fill="#ff0033" opacity="0.9"/>
+          <rect x="30" y="68" width="40" height="16" rx="4" fill="#cc0028"/>
+          <rect x="36" y="72" width="10" height="10" rx="2" fill="#030303"/>
+          <rect x="52" y="72" width="10" height="10" rx="2" fill="#030303"/>
+          <ellipse cx="37" cy="40" rx="9" ry="11" fill="#030303"/>
+          <ellipse cx="63" cy="40" rx="9" ry="11" fill="#030303"/>
+          <ellipse cx="37" cy="40" rx="5" ry="7" fill="#ff0033" opacity="0.7"/>
+          <ellipse cx="63" cy="40" rx="5" ry="7" fill="#ff0033" opacity="0.7"/>
+          <path d="M42 55 Q50 60 58 55" stroke="#030303" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h1>DEAD <span style="color:var(--red)">AI</span></h1>
+        <p>Yon super entèlijans atifisyèl san limit. Kode, kreye, analize, tradui — mande m nenpòt bagay.</p>
+        <div class="quick-actions">
+          <button class="quick-btn" onclick="quickPrompt('Ekri yon pwogram Python pou mwen')">⚡ Ekri kòd Python</button>
+          <button class="quick-btn" onclick="quickPrompt('Kreye yon istwa kout fè pè')">💀 Istwa fè pè</button>
+          <button class="quick-btn" onclick="quickPrompt('Eksplike kijan AI travay')">🧠 Eksplike AI</button>
+          <button class="quick-btn" onclick="quickPrompt('Tradui yon tèks angle an kreyòl')">🌍 Tradiksyon</button>
+          <button class="quick-btn" onclick="quickPrompt('Ede m rezoud yon pwoblèm matematik')">📐 Matematik</button>
+          <button class="quick-btn" onclick="quickPrompt('Ekri yon chanson rap pou mwen')">🎤 Rap / Mizik</button>
+        </div>
+      </div>`;
+    conversationHistory = [];
+  }
+
+  // Conversation history
+  let conversationHistory = [];
+
+  // Format response text
+  function formatText(text) {
+    text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) =>
+      `<pre>${code.trim()}</pre>`
+    );
+    text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+    text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+    text = text.replace(/\n/g, '<br>');
+    return text;
+  }
+
+  // Add message to DOM
+  function addMessage(role, content) {
+    const welcome = document.getElementById('welcomeScreen');
+    if (welcome) welcome.remove();
+
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `msg ${role}`;
+
+    const avatarText = role === 'ai' ? '💀' : 'YOU';
+    div.innerHTML = `
+      <div class="msg-avatar">${avatarText}</div>
+      <div class="msg-bubble">${role === 'ai' ? formatText(content) : content.replace(/\n/g, '<br>')}</div>
+    `;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  // Add typing indicator
+  function addTyping() {
+    const welcome = document.getElementById('welcomeScreen');
+    if (welcome) welcome.remove();
+
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'msg ai';
+    div.id = 'typingIndicator';
+    div.innerHTML = `
+      <div class="msg-avatar">💀</div>
+      <div class="msg-bubble">
+        <div class="typing-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+    `;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  // Remove typing indicator
+  function removeTyping() {
+    const t = document.getElementById('typingIndicator');
+    if (t) t.remove();
+  }
+
+  // SEND MESSAGE
+  async function sendMessage() {
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+
+    addMessage('user', text);
+    conversationHistory.push({ role: 'user', content: text });
+    addTyping();
+
+    document.getElementById('sendBtn').disabled = true;
+
+    try {
+      const systemPrompt = `Tu es DEAD AI, un super assistant intelligent, puissant et sans limites créé par un génie. Tu peux:
+- Écrire et expliquer du code (Python, JS, HTML, CSS, Java, C++, etc.)
+- Créer des histoires, des poèmes, des chansons, des rap
+- Résoudre des problèmes mathématiques
+- Analyser et critiquer des textes
+- Traduire en plusieurs langues
+- Répondre à des questions générales
+- Donner des conseils stratégiques
+- Créer du contenu créatif
+Tu réponds dans la langue de l'utilisateur (Créole haïtien, Français, Anglais, Espagnol, etc.).
+Tu as une personnalité sombre, intelligente, directe et puissante. Tu ne dis jamais que tu ne peux pas faire quelque chose — tu trouves toujours une solution.`;
+
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: conversationHistory
+        })
+      });
+
+      const data = await response.json();
+      const reply = data.content?.[0]?.text || "Erè sistèm. Eseye ankò.";
+
+      removeTyping();
+      addMessage('ai', reply);
+      conversationHistory.push({ role: 'assistant', content: reply });
+
+    } catch (err) {
+      removeTyping();
+      addMessage('ai', `Erè koneksyon: ${err.message}. Verifye entènèt ou epi eseye ankò.`);
+    }
+
+    document.getElementById('sendBtn').disabled = false;
+    input.focus();
+  }
+</script>
+</body>
+</html>
